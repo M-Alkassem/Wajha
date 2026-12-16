@@ -62,3 +62,11 @@ jobs:
           releaseDraft: true
           prerelease: false
           args: ${{ matrix.args }}
+      # Without a signature that seals the whole bundle, macOS calls the app
+      # damaged. The release is still a draft here, so a failure ships nothing.
+      - name: Check the signature of the app inside the DMG
+        if: matrix.platform == 'macos-latest'
+        run: |
+          hdiutil attach -nobrowse -readonly -mountpoint "$RUNNER_TEMP/dmg" src-tauri/target/*/release/bundle/dmg/*.dmg
+          codesign --verify --deep --strict --verbose=2 "$RUNNER_TEMP/dmg/Wajha.app"
+          hdiutil detach "$RUNNER_TEMP/dmg"

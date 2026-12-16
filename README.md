@@ -90,9 +90,9 @@ Get the installer for your system from the
 | Linux | `.AppImage`, `.deb` or `.rpm` |
 
 > [!NOTE]
-> Builds are not code-signed yet. On macOS, right-click the app and choose
-> **Open** the first time (or allow it under **System Settings → Privacy &
-> Security**). On Windows, choose **More info → Run anyway**.
+> Builds are not signed with an Apple or Microsoft certificate yet. On macOS,
+> open the app once, then choose **Open Anyway** under **System Settings →
+> Privacy & Security**. On Windows, choose **More info → Run anyway**.
 
 ## How it works
 
