@@ -10,6 +10,7 @@ import type { Ctx2D, ImageLike, RenderEnv } from './types';
 import { parseColor, rgba, type RGBA } from './color';
 import { clamp, intersect, linearGradientLine, num, withFastSampling, type Rect } from './geometry';
 import { engineCache, objectId } from './cache';
+import { drawPicture } from './downscale';
 
 export interface PaintContext {
   env: RenderEnv;
@@ -396,14 +397,14 @@ function paintImage(ctx: Ctx2D, fill: Extract<Fill, { type: 'image' }>, box: Rec
           const dh = img.height * scale;
           if (dw > 0 && dh > 0 && Number.isFinite(dw * dh)) {
             const src = blurPx >= 0.5 ? (processedImage(img, dw, dh, blurPx, false, pc.env) ?? img) : img;
+            const dst = { x: box.x + (box.w - dw) / 2, y: box.y + (box.h - dh) / 2, w: dw, h: dh };
             // A small blurred bitmap scaled up can fade at its outermost pixels in some engines;
             // overscan by one of its pixels (invisible on a blurred image) so edges stay solid.
-            const ex = src === img ? 0 : dw / src.width;
-            const ey = src === img ? 0 : dh / src.height;
-            const draw = () => ctx.drawImage(src, box.x + (box.w - dw) / 2 - ex, box.y + (box.h - dh) / 2 - ey, dw + 2 * ex, dh + 2 * ey);
-            // Sharp photos keep the high-quality filter (they are usually downscaled); blurred ones do not need it.
-            if (src === img) draw();
-            else withFastSampling(ctx, draw);
+            const ex = dw / src.width;
+            const ey = dh / src.height;
+            // Sharp photos keep their detail (they are usually downscaled); blurred ones have none to lose.
+            if (src === img) drawPicture(ctx, img, { x: 0, y: 0, w: img.width, h: img.height }, dst, pc.env);
+            else withFastSampling(ctx, () => ctx.drawImage(src, dst.x - ex, dst.y - ey, dst.w + 2 * ex, dst.h + 2 * ey));
           }
         }
       } finally {

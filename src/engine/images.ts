@@ -5,8 +5,9 @@
  * it, so a transparent PNG never reveals a dark rectangle behind itself.
  */
 import type { ImageElement } from '../model/types';
-import type { Ctx2D, ImageLike } from './types';
+import type { Ctx2D, ImageLike, RenderEnv } from './types';
 import { cssColor } from './paint';
+import { drawPicture } from './downscale';
 import { clamp, num, roundedRect } from './geometry';
 
 /** Fill of an image element whose picture is not decoded (or missing). */
@@ -41,7 +42,7 @@ export function resolveImage(el: ImageElement, src: ImageSources): { image: Imag
  * Draws an image element centred on the origin. Returns its unrotated size
  * in pixels. `pxScale` converts shadow sizes to device pixels.
  */
-export function drawImageElement(ctx: Ctx2D, el: ImageElement, u: number, pxScale: number, src: ImageSources): { w: number; h: number } {
+export function drawImageElement(ctx: Ctx2D, el: ImageElement, u: number, pxScale: number, src: ImageSources, env: RenderEnv): { w: number; h: number } {
   const { image, aspect } = resolveImage(el, src);
   const w = Math.max(0, num(el.width, 0) * u);
   const h = w * aspect;
@@ -88,7 +89,7 @@ export function drawImageElement(ctx: Ctx2D, el: ImageElement, u: number, pxScal
     roundedRect(ctx, x, y, w, h, r);
     ctx.clip();
     // Throws for a bitmap the image cache closed meanwhile; the finally keeps the stack balanced.
-    ctx.drawImage(image, x, y, w, h);
+    drawPicture(ctx, image, { x: 0, y: 0, w: image.width, h: image.height }, { x, y, w, h }, env);
   } finally {
     ctx.restore();
   }

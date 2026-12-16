@@ -190,7 +190,7 @@ function imageElement(ctx: Ctx2D, el: ImageElement, scene: Scene, cx: number, cy
   const { aspect } = resolveImage(el, scene.sources);
   const w = Math.max(0, num(el.width, 0) * scene.u);
   const h = w * aspect;
-  attempt(() => place(ctx, cx, cy, rotation, opacity, () => drawImageElement(ctx, el, scene.u, scene.pxScale, scene.sources)), undefined);
+  attempt(() => place(ctx, cx, cy, rotation, opacity, () => drawImageElement(ctx, el, scene.u, scene.pxScale, scene.sources, scene.input.env)), undefined);
   return { id: elementId(el), cx, cy, w, h, rotation };
 }
 
