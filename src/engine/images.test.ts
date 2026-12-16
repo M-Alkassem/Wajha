@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { drawImageElement, MISSING_IMAGE_FILL, resolveImage, type ImageSources } from './images';
 import { imageEl } from './testing/fixtures';
-import { pixel, solidImage, testCanvas } from './testing/canvas.node';
+import { nodeEnv, pixel, solidImage, testCanvas } from './testing/canvas.node';
 import type { ImageLike } from './types';
 import type { ImageElement } from '../model/types';
 
@@ -16,7 +16,7 @@ function draw(el: ImageElement, src: ImageSources, size = 200) {
   ctx.fillStyle = '#ffffff';
   ctx.fillRect(0, 0, size, size);
   ctx.translate(size / 2, size / 2);
-  const out = drawImageElement(ctx, el, 200, 1, src);
+  const out = drawImageElement(ctx, el, 200, 1, src, nodeEnv);
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   return { ctx, out };
 }

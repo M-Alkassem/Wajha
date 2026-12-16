@@ -6,6 +6,7 @@
  *   patterns.ts    background patterns
  *   shapes.ts      circle / rect / blob / ring, soft glows
  *   images.ts      image elements
+ *   downscale.ts   pictures drawn much smaller than they are
  *   text.ts        layoutText / drawTextBlock (markup.ts, linebreak.ts, bidi.ts)
  *   devices/       deviceGeometry / drawDevice
  *   mock.ts        drawMockScreen

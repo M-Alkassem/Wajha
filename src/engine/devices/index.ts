@@ -117,6 +117,7 @@ export const drawDevice: DrawDeviceFn = (ctx, opts) => {
     family: MOCK_FAMILY[frame],
     chrome: frame === 'browser' ? 'web' : 'device',
     backdrop: frame !== 'none',
+    env: opts.env,
   };
 
   switch (L.kind) {

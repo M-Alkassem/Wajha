@@ -4,7 +4,8 @@
  * path so every frame keeps its own corner shape.
  */
 import type { Color, FamilyId } from '../../model/types';
-import type { Ctx2D, ImageLike } from '../types';
+import type { Ctx2D, ImageLike, RenderEnv } from '../types';
+import { drawPicture } from '../downscale';
 import { paintMockScreen } from '../mock';
 
 export interface ScreenContent {
@@ -16,6 +17,7 @@ export interface ScreenContent {
   chrome: 'device' | 'web';
   /** Paint black under the screenshot, like a real panel (devices), or not (bare screenshots). */
   backdrop: boolean;
+  env: RenderEnv;
 }
 
 export interface Rect {
@@ -62,9 +64,7 @@ export function paintScreen(ctx: Ctx2D, r: Rect, clip: (ctx: Ctx2D) => void, con
       ctx.fillRect(r.x, r.y, r.w, r.h);
     }
     const src = coverSource(img.width, img.height, r.w, r.h);
-    ctx.imageSmoothingEnabled = true;
-    if ('imageSmoothingQuality' in ctx) ctx.imageSmoothingQuality = 'high';
-    ctx.drawImage(img, src.x, src.y, src.w, src.h, r.x, r.y, r.w, r.h);
+    drawPicture(ctx, img, src, r, content.env);
   } else if (content.placeholder === 'mock') {
     ctx.translate(r.x, r.y);
     paintMockScreen(ctx, r.w, r.h, { ...content.mock, family: content.family, chrome: content.chrome });
